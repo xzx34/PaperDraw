@@ -11,6 +11,7 @@ import pathlib
 import re
 import sys
 from datetime import datetime
+from decimal import Decimal, DecimalException, getcontext
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import artist  # noqa: E402
@@ -19,16 +20,33 @@ import figcheck  # noqa: E402
 import models  # noqa: E402
 import sheet  # noqa: E402
 
-NUMBER = r"(?<![\w.])\d[\d,]*(?:\.\d+)?|(?<![\w\d])\.\d+"
+EXPONENT = r"(?:[eE][+−-]?\d+)?"
+NUMBER = r"(?:(?<![\w.])(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?|(?<!\w)\.\d+)" + EXPONENT
+
+
+def _numbers(pattern, text):
+    context = getcontext()
+    for token in re.findall(pattern, text):
+        try:
+            value = Decimal(token.replace(",", "").replace("−", "-"))
+        except DecimalException:
+            continue
+        # Run IDs can resemble extreme exponents. Leave room for the percentage check.
+        if value.as_tuple().exponent >= context.Emin and value.adjusted() <= context.Emax - 3:
+            yield token, value
 
 
 def strays(page, sources):
     """Printed numbers absent from the sources, allowing for rounding and percentages."""
-    held = {float(n.replace(",", "")) for t in sources for n in re.findall(NUMBER + r"|\d+\.\d+(?:[eE]-?\d+)?", t) if n.strip(",.")}
+    source_number = NUMBER + r"|\d+\.\d+" + EXPONENT
+    held = {v for t in sources for _, v in _numbers(source_number, t)}
     odd = []
-    for n in sorted(set(re.findall(NUMBER, " ".join(page.get_text().split())))):
-        v, d = float(n.replace(",", "")), len(n.partition(".")[2])
-        if (d or v >= 20) and not any(abs(x - v) <= 0.5001 * 10 ** -d or abs(100 * x - v) <= 0.5001 * 10 ** -d for x in held):
+    for n, v in sorted(set(_numbers(NUMBER, " ".join(page.get_text().split())))):
+        if "." not in n and "e" not in n.lower() and v < 20:
+            continue
+        # In 1.20e-3 the last printed place is 1e-5, including the trailing zero.
+        tolerance = Decimal("0.5001").scaleb(v.as_tuple().exponent)
+        if not any(abs(x - v) <= tolerance or abs(100 * x - v) <= tolerance for x in held):
             odd.append(n)
     return odd
 
