@@ -13,25 +13,22 @@ PRINTS = True          # an artist may run the print command itself
 IMAGES = False         # no tool that generates images
 PLACES = 4             # conversations at the same time
 GUARD = pathlib.Path(__file__).resolve().with_name("pi_guard.mjs")
-SYSTEM = "You help the authors of a research paper."
 
 
-def family(model, **settings):
+def family(model):
     """A family of its own for one model, so that Pi alone can supply two: {"claude": pi.family("anthropic/..."), "gpt": pi.family("openai/...")}."""
-    own = {**dict(PROGRAM=PROGRAM, PRINTS=PRINTS, IMAGES=IMAGES, PLACES=PLACES), **settings, "MODEL": model}
-    return types.SimpleNamespace(**own, turn=functools.partial(turn, program=own["PROGRAM"], model=model))
+    return types.SimpleNamespace(PROGRAM=PROGRAM, MODEL=model, PRINTS=PRINTS, IMAGES=IMAGES, PLACES=PLACES, turn=functools.partial(turn, model=model))
 
 
-def turn(text, folder, system=None, session=None, images=(), read=(), write=(), commands=(), helper=False, effort="high", timeout=2700, log=None,
-         program=None, model=None):
+def turn(text, folder, system=None, session=None, images=(), read=(), write=(), commands=(), helper=False, effort="high", timeout=2700, log=None, model=None):
     if system:                                     # Pi does not keep a system prompt with the conversation, so the role opens the first letter
         text = system + "\n\n" + text
     if images:
         text += "\n\nThe attached pictures, in order: " + ", ".join(p.stem for p in images) + "."
     rules = dict(read=[str(p) for p in (folder, *read, *images)], write=[str(p) for p in write], commands=list(commands), helper=helper)
     # The guard is the only extension, and nothing of the user's own instructions, skills or servers reaches the artist.
-    cmd = [program or PROGRAM, "--mode", "json", "--model", model or MODEL, "--thinking", effort, "--tools", "read,bash,write,edit" if write or helper else "read",
-           "--system-prompt", SYSTEM, "--append-system-prompt", "", "--no-extensions", "--extension", str(GUARD), "--no-context-files", "--no-skills",
+    cmd = [PROGRAM, "--mode", "json", "--model", model or MODEL, "--thinking", effort, "--tools", "read,bash,write,edit" if write or helper else "read",
+           "--system-prompt", "You help the authors of a research paper.", "--append-system-prompt", "", "--no-extensions", "--extension", str(GUARD), "--no-context-files", "--no-skills",
            "--no-prompt-templates", "--no-mcp", "--no-approve"]
     cmd += ["--session", session] if session else []
     cmd += [f"@{p}" for p in images]
@@ -54,8 +51,6 @@ def turn(text, folder, system=None, session=None, images=(), read=(), write=(), 
     answer = "".join(c["text"] for c in last.get("content", ()) if c["type"] == "text").strip()
     if last.get("stopReason") != "stop" or not answer:
         raise RuntimeError(f"no answer (exit {p.returncode}) {last.get('errorMessage') or last.get('stopReason') or p.stderr[-300:]}")
-    if session and thread != session:
-        raise RuntimeError(f"a new conversation began instead of going on with {session}")
-    used = [m.get("usage") or {} for m in said]
+    used = [m["usage"] for m in said]
     return {"text": answer, "session": thread, "seconds": round(time.time() - start), "turns": len(said),
-            "in": sum(u.get(k) or 0 for u in used for k in ("input", "cacheRead", "cacheWrite")), "out": sum(u.get("output") or 0 for u in used)}
+            "in": sum(u[k] for u in used for k in ("input", "cacheRead", "cacheWrite")), "out": sum(u["output"] for u in used)}

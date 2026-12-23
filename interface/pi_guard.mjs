@@ -13,33 +13,19 @@ function real(path) {
 	}
 }
 
-const within = (path, roots) => roots.map(real).some((root) => path === root || path.startsWith(root.endsWith(sep) ? root : root + sep));
+const within = (path, roots) => roots.map(real).some((root) => path === root || path.startsWith(root + sep));
 
-/** One command and nothing chained to it: outside quotes no operator, redirection or new line, and no substitution the shell would run. */
-export function single(command) {
-	let quote = "";
-	for (let i = 0; i < command.length; i++) {
-		const c = command[i];
-		if (quote === "'") {
-			if (c === "'") quote = "";
-		} else if (c === "\\") i++;
-		else if (c === "`" || (c === "$" && command[i + 1] === "(")) return false;
-		else if (quote) {
-			if (c === '"') quote = "";
-		} else if (c === "'" || c === '"') quote = c;
-		else if (";&|<>()\n\r".includes(c)) return false;
-	}
-	return !quote;
-}
+/** One command and nothing chained to it: outside quotes no operator, redirection, new line or $'...', and no substitution the shell would run. */
+const single = (command) => /^(?:\\[^]|'[^']*'|"(?:\\[^]|\$(?!\()|[^"\\`$])*"|\$(?![('])|[^\\'"`$;&|<>()\n\r])+$/.test(command);
 
 /** Why a call is refused, or nothing. A path that passes is replaced by the one that was checked. */
 export function refusal(rules, tool, input, cwd) {
 	if (tool === "bash") {
-		const command = String(input.command ?? "").trim();
+		const command = input.command.trim();
 		if (rules.helper || (rules.commands.some((c) => command.startsWith(`${c} `)) && single(command))) return;
 		return rules.commands.length ? `Only single commands that begin with ${rules.commands.join(" or ")} are allowed.` : "No commands are allowed.";
 	}
-	if (!["read", "write", "edit"].includes(tool) || typeof input.path !== "string") return `${tool} is not allowed.`;
+	if (!["read", "write", "edit"].includes(tool)) return `${tool} is not allowed.`;
 	const path = real(resolve(cwd, input.path.replace(/^@/, "").replace(/^~(?=\/|$)/, homedir())));
 	if (tool === "read" && /^\.env(\.|$)/.test(basename(path))) return "Files with credentials are not read.";
 	if (!(tool === "read" && rules.helper) && !within(path, tool === "read" ? [...rules.read, ...rules.write] : rules.write)) return `${input.path} is outside the folders you may ${tool === "read" ? "read" : "write"}.`;

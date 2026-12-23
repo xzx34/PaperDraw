@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 INTERFACE = pathlib.Path(__file__).resolve().parents[1] / "interface"
 sys.path.insert(0, str(INTERFACE))
@@ -29,7 +30,8 @@ class Answers(unittest.TestCase):
         out = "".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) + "\n" for e in ({"type": "session", "id": "s1"}, *events))
         program.write_text(f"#!{sys.executable}\nimport sys\nopen('letter', 'w').write(sys.stdin.read())\nsys.stdout.buffer.write({out!r}.encode())\n")
         program.chmod(0o755)
-        return pi.family("some/model", PROGRAM=str(program)).turn("Draw.", self.folder, **options)
+        with patch.object(pi, "PROGRAM", str(program)):
+            return pi.turn("Draw.", self.folder, **options)
 
     def test_last_message_is_the_answer_and_tokens_add_up(self):
         r = self.turn(said("Looking.", "toolUse"), said("done\u2028here"), system="You are the artist.")
@@ -43,14 +45,6 @@ class Answers(unittest.TestCase):
     def test_an_answer_cut_off_is_a_failure(self):
         with self.assertRaisesRegex(RuntimeError, "length"):
             self.turn(said("The figure sho", "length"))
-
-    def test_another_conversation_is_a_failure(self):
-        with self.assertRaisesRegex(RuntimeError, "new conversation"):
-            self.turn(said("done"), session="s0")
-
-    def test_two_families_keep_their_models(self):
-        a, b = pi.family("one/a"), pi.family("two/b", PLACES=2)
-        self.assertEqual((a.MODEL, a.PLACES, b.MODEL, b.PLACES), ("one/a", pi.PLACES, "two/b", 2))
 
 
 @unittest.skipUnless(shutil.which("node"), "needs Node.js")
@@ -76,7 +70,8 @@ class Guard(unittest.TestCase):
 
     def test_commands(self):
         for command, expected in (("/venv/bin/python own.py", True), ("/venv/bin/python d.py a.png \"a cat; it's (small)\"", True), ("ls", False), ("/venv/bin/python3 own.py", False),
-                                  ("/venv/bin/python a.py; ls", False), ("/venv/bin/python a.py > b", False), ("/venv/bin/python a.py \"$(ls)\"", False), ("/venv/bin/python a.py\nls", False)):
+                                  ("/venv/bin/python a.py; ls", False), ("/venv/bin/python a.py > b", False), ("/venv/bin/python a.py \"$(ls)\"", False), ("/venv/bin/python a.py\nls", False),
+                                  ("/venv/bin/python $'\\''; ls #'", False)):
             with self.subTest(command=command):
                 self.assertEqual(self.allowed("bash", command), expected)
 
