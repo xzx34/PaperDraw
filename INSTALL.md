@@ -23,6 +23,7 @@ Look at what this machine has, and ask the user which of it to use. Both ways of
 |---|---|
 | Claude Code and Codex | both families: copy `interface/installed.example.py` to `interface/installed.py` |
 | one of the two | the same file with one family |
+| Pi | `import pi` and one or two of the models that `pi --list-models` shows, each as `pi.family("provider/model")`; Pi alone can supply both families |
 | another agent program, or only an API key | a module of your own in `interface/`, see below, and its entry in `installed.py` |
 
 Set in `installed.py`:

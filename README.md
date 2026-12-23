@@ -119,7 +119,7 @@ git clone https://github.com/xzx34/PaperDraw
 Read INSTALL.md in PaperDraw and complete the installation.
 ```
 
-The workflow and the guides are fixed. During the installation, the agent writes the model interface for the local environment and tests it. Interfaces for Claude Code and Codex are built in and support subscription accounts and API keys; interfaces for other models follow the same format. One model family is sufficient. Two are recommended for greater variety among the first versions.
+The workflow and the guides are fixed. During the installation, the agent writes the model interface for the local environment and tests it. Interfaces for Claude Code, Codex and Pi are built in and support subscription accounts and API keys; interfaces for other models follow the same format. One model family is sufficient. Two are recommended for greater variety among the first versions.
 
 **3. Draw**
 

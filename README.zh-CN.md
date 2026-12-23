@@ -119,7 +119,7 @@ git clone https://github.com/xzx34/PaperDraw
 阅读 PaperDraw 中的 INSTALL.md，完成安装。
 ```
 
-工作流程和绘制说明已经固定，agent 在安装时根据本机环境编写模型接口并完成测试。仓库内置 Claude Code 和 Codex 的接口，支持订阅账号和 API key，其他模型按照相同的格式编写接口。一个模型家族即可运行，建议使用两个，以增加初稿之间的差异。
+工作流程和绘制说明已经固定，agent 在安装时根据本机环境编写模型接口并完成测试。仓库内置 Claude Code、Codex 和 Pi 的接口，支持订阅账号和 API key，其他模型按照相同的格式编写接口。一个模型家族即可运行，建议使用两个，以增加初稿之间的差异。
 
 **3. 绘制**
 
