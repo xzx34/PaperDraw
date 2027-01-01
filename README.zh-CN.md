@@ -105,6 +105,20 @@ PaperDraw 是一套绘制论文图表的 harness，供 Claude Code、Codex 等 a
 
 图表以网页、Python 脚本或 LaTeX 表格的形式绘制，图片输出为嵌入字体的矢量 PDF。
 
+## 用 PaperDraw 绘制图表的论文
+
+<p align="center">
+  <a href="https://xzx34.github.io/jevout/"><img src="docs/jevout-figure-1.png" width="860" alt="JevOut 论文的 Figure 1，由 PaperDraw 绘制"></a>
+</p>
+<p align="center">论文 <a href="https://xzx34.github.io/jevout/">JevOut: Optimizing Natural Context to Redirect Decision Models</a> 的 Figure 1。</p>
+
+| 论文 | 由 PaperDraw 绘制 |
+|---|---|
+| [JevOut: Optimizing Natural Context to Redirect Decision Models](https://xzx34.github.io/jevout/) | Figure 1 至 Figure 6 |
+| [Understanding State Tracking in Multimodal LLMs](https://xzx34.github.io/state-tracking-mllm/)（ICLR 2027） | Table 1，Figure 2 至 Figure 5 |
+
+PaperDraw 由[徐子翔](https://xzx34.github.io/)开发。
+
 ## 快速开始
 
 **1. 下载**

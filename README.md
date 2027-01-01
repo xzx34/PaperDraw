@@ -105,6 +105,20 @@ The author's remarks reach the artist as they were meant, and the artist decides
 
 Displays are drawn as web pages, Python scripts or LaTeX tables. Figures are exported as vector PDFs with embedded fonts.
 
+## Papers with figures drawn by PaperDraw
+
+<p align="center">
+  <a href="https://xzx34.github.io/jevout/"><img src="docs/jevout-figure-1.png" width="860" alt="Figure 1 of the JevOut paper, drawn with PaperDraw"></a>
+</p>
+<p align="center">Figure 1 of <a href="https://xzx34.github.io/jevout/">JevOut: Optimizing Natural Context to Redirect Decision Models</a>.</p>
+
+| Paper | Drawn with PaperDraw |
+|---|---|
+| [JevOut: Optimizing Natural Context to Redirect Decision Models](https://xzx34.github.io/jevout/) | Figures 1 to 6 |
+| [Understanding State Tracking in Multimodal LLMs](https://xzx34.github.io/state-tracking-mllm/) (ICLR 2027) | Table 1, Figures 2 to 5 |
+
+PaperDraw is developed by [Zixiang Xu](https://xzx34.github.io/).
+
 ## Quick start
 
 **1. Download**
