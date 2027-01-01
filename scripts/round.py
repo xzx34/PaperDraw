@@ -22,7 +22,9 @@ import models  # noqa: E402
 import sheet  # noqa: E402
 
 EXPONENT = r"(?:[eE][+−-]?\d+)?"
-NUMBER = r"(?:(?<![\w.])(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?|(?<!\w)\.\d+)" + EXPONENT
+# A leading minus (ASCII or U+2212, as figkit prints) is part of the value, but
+# only where a sign can stand: after a digit or letter it is a range or a date.
+NUMBER = r"(?:(?<![\w.])[-−]?(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?|(?<!\w)[-−]?\.\d+)" + EXPONENT
 
 
 def _numbers(pattern, text):
@@ -43,7 +45,7 @@ def strays(page, sources):
     held = {v for t in sources for _, v in _numbers(source_number, t)}
     odd = []
     for n, v in sorted(set(_numbers(NUMBER, " ".join(page.get_text().split())))):
-        if "." not in n and "e" not in n.lower() and v < 20:
+        if "." not in n and "e" not in n.lower() and abs(v) < 20:
             continue
         # In 1.20e-3 the last printed place is 1e-5, including the trailing zero.
         tolerance = Decimal("0.5001").scaleb(v.as_tuple().exponent)

@@ -47,3 +47,24 @@ class ProofNumbers(unittest.TestCase):
         self.assertEqual(check("Fig 2   12.3%   1,234.50", "0.123   1234.502"), [])
         self.assertEqual(check("12.3%", "1.23e-1"), [])
         self.assertEqual(check("4.52   4.52", "4.53"), ["4.52"])
+
+    def test_minus_sign_is_part_of_the_value(self):
+        self.assertEqual(check("−4.52", "-4.52"), [])
+        self.assertEqual(check("-4.52", "delta = -4.52"), [])
+        self.assertEqual(check("−4.52", "4.52"), ["−4.52"])
+        self.assertEqual(check("4.52", "-4.52"), ["4.52"])
+        self.assertEqual(check("−12.3%", "-0.123"), [])
+        self.assertEqual(check("−12.3%", "0.123"), ["−12.3"])
+        self.assertEqual(check("−.5", "-0.5"), [])
+        self.assertEqual(check("−.5", "0.5"), ["−.5"])
+        self.assertEqual(check("−1.23e-3", "-0.00123"), [])
+        self.assertEqual(check("−1.23e-3", "0.00123"), ["−1.23e-3"])
+
+    def test_negative_integer_is_not_a_small_label(self):
+        self.assertEqual(check("−25", "-25"), [])
+        self.assertEqual(check("−25", "25"), ["−25"])
+        self.assertEqual(check("−5", "5"), [])
+
+    def test_range_and_date_hyphens_are_not_signs(self):
+        self.assertEqual(check("3-5", "3 5"), [])
+        self.assertEqual(check("2026-12-30", "2026 12 30"), [])
